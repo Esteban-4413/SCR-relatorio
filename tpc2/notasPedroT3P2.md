@@ -9,10 +9,6 @@ Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas dis
 * **Rede do Router `n4` (`131.21.0.0/16`):** Interface do router `n4` com o endereço `131.21.0.1/16` e terminal `MAQUINA` com `131.21.0.42/16`.
 * **Rede do Router `n6` (`132.21.0.0/16`):** Interface do router `n6` com o endereço `132.21.0.1/16` e computador `n11` com `132.21.0.9/16`.
 
-*(Nota: Basta anexar a captura de ecrã da topologia configurada no simulador CORE.)*
-
-Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo router local como *default gateway* e garantiu-se o encaminhamento (através dos protocolos de *routing* nos routers). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
-
 ---
 
 #### **b. Identificação das componentes de rede e de *host* com o operador lógico AND**
@@ -45,8 +41,6 @@ Partindo da rede base de Classe B `129.21.0.0/16`, optou-se por pedir emprestado
 1. **Necessidade de sub-redes:** A topologia da SCR precisa de **4 sub-redes** para os departamentos atuais (ligados aos routers `n5`, `n3`, `n6` e `n4`) e de uma reserva de **pelo menos 5 sub-redes** para crescimento futuro. Isto significa que precisamos de, no mínimo, 9 sub-redes ($4 + 5 = 9$).
 2. **Escolha dos bits:** Utilizar apenas 3 bits daria 8 sub-redes ($2^3 = 8$), o que não chega. Usar 4 bits daria 16 sub-redes ($2^4 = 16$), que já serviria, mas deixaria pouca margem. Ao escolher **5 bits**, obtemos **32 sub-redes** ($2^5 = 32$), garantindo bastante folga para o futuro sem comprometer o número de equipamentos por departamento.
 3. **Salto entre sub-redes:** Com a máscara `/21`, ocupamos 5 bits do terceiro octeto para identificar a sub-rede e deixamos os restantes 3 bits para os *hosts*. Na prática, isto cria blocos com um incremento de **8** no terceiro octeto ($2^3 = 8$), originando as redes `129.21.0.0`, `129.21.8.0`, `129.21.16.0`, `129.21.24.0`, e assim sucessivamente.
-
-*(Nota: A imagem capturada no simulador CORE já mostra este esquema configurado nas interfaces dos routers e nos computadores — basta incluí-la no relatório.)*
 
 ---
 

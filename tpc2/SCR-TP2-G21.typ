@@ -55,7 +55,6 @@ a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas 
 
 - Rede do _router_ `n6` (`132.21.0.0/16`): Interface do router `n6` com o endereço `132.21.0.1/16` e computador `n11` com `132.21.0.9/16`.
 
-(Nota: Basta anexar a captura de ecrã da topologia configurada no simulador CORE.)
 
 Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo router local como _default gateway_ e garantiu-se o encaminhamento (através dos protocolos de _routing_ nos routers). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
 
