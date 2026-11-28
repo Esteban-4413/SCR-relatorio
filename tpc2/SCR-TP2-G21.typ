@@ -31,10 +31,277 @@
   // page_config: (paper: "a4")
 )
 
-= Parte 1
+= Parte 1: Datagramas IP e Fragmentação
+== Captura de tráfego IP
+=== Pergunta 1
 
-= Parte 2
+*Resposta:*
 
+=== Pergunta 2
+Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado  no Windows não permite mudar o tamanho das mensagens a enviar. Porém, no  Linux/Mac, o traceroute permite indicar o tamanho do pacote ICMP através da  linha de comando, a seguir ao host de destino - ver man traceroute. Por exemplo,  traceroute -I router-di.uminho.pt  512).  Usando o Wireshark, capture o tráfego gerado pelo seguinte comando:       traceroute -I marco.uminho.pt (Linux/Mac); tracert marco.uminho.pt (Windows).  Pare a captura. Com base no tráfego capturado, identifique os pedidos ICMP  Echo Request e o conjunto de mensagens devolvidas como resposta.     Selecione a primeira mensagem ICMP capturada e centre a análise no nível  protocolar IP (expanda o tab correspondente na janela de detalhe do Wireshark).   Através da análise do cabeçalho IP diga:
+
+*a)* Qual é o endereço IP da interface ativa do seu computador?
+
+*b)* Qual é o valor do campo Protocolo? O que identifica?
+
+*c)* Quantos bytes tem o cabeçalho IPv4? Porque razão essa informação está  presente no cabeçalho IP, ao contrário do cabeçalho MAC?
+
+*d)* Quantos bytes tem o campo de dados (payload) do datagrama? Como se  calcula o tamanho do payload?
+
+*e)* O datagrama IP foi fragmentado? Justifique.
+
+*f)*  Ordene os pacotes capturados de acordo com o endereço IP fonte, e  analise a sequência de tráfego ICMP gerado a partir do endereço IP  atribuído à interface da sua máquina. Para a sequência de mensagens  ICMP enviadas pelo seu computador, indique que campos do cabeçalho  IP variam de pacote para pacote.
+
+*g)* Ordene o tráfego capturado por endereço destino e encontre a série de  respostas ICMP TTL exceeded enviadas ao seu computador.
+
+#pad(left: 2.5em)[
+  *i)* Qual é o valor do campo TTL? Esse valor permanece constante  para todas as mensagens de resposta ICMP TTL exceeded  enviados ao seu host? Porquê?
+]
+#pad(left: 2.5em)[
+  *ii)* Porque razão as mensagens de resposta ICMP TTL Exceeded são  sempre enviadas na origem com um valor TTL relativamente  alto?
+]
+
+
+*h)* Num browser introduza a URL https://traceroute-online.com, para aceder  ao serviço de traceroute alojado num servidor dos E.U.A.. A partir daí  faça traceroute para marco.uminho.pt e aguarde pelos resultados.
+
+#pad(left: 2.5em)[
+  *i)* Comente a rota obtida, destacando os aspetos que considera mais  significativos.
+]
+
+#pad(left: 2.5em)[
+  *ii)* Analisando os tempos de resposta e as perdas de pacotes, diga,  justificando, se nessa rota há algum nó com um possível  congestão de tráfego e/ou problema de outra natureza.
+]
+
+#v(0.5em)
+*Resposta:*
+
+#figure(
+  image(
+    "/imgs/RespostaQ2ABCDE.png",
+    width: 100%,
+  ),
+  caption: [Captura do Wireshark com o detalhe do cabeçalho IPv4 da primeira mensagem ICMP enviada pelo comando _traceroute_.],
+) <fig:respostaQ2abcde>
+
+a) Como se pode observar na @fig:respostaQ2abcde o endereço IPv4 atribuído à interface de rede ativa do computador de origem (`Source Address`) é `172.26.156.27`.
+
+b) No cabeçalho *Internet Protocol Version 4*, o campo _Protocol_ apresenta o valor decimal `1` (que corresponde a `0x01` em hexadecimal), indicado no Wireshark como `Protocol: ICMP (1)`.
+
+Este campo serve para identificar qual é o protocolo da camada superior cujos dados estão encapsulados no *payload* do datagrama IP — neste caso, indica ao equipamento de destino que deve entregar os dados recebidos ao módulo do protocolo ICMP (Internet Control Message Protocol).
+
+c) O cabeçalho IPv4 tem `20 bytes` (`Header Length: 20 bytes (5)`).
+
+Esta informação tem de estar explicitamente indicada no cabeçalho IP (através do campo IHL - Internet Header Length) porque o tamanho do cabeçalho IPv4 é variável: embora o tamanho base mínimo seja de 20 bytes, este pode crescer até 60 bytes caso sejam incluídas opções adicionais (_IP Options_). Assim, o recetor precisa de ler este campo para saber exatamente onde termina o cabeçalho IP e onde começam os dados (_payload_).
+
+Pelo contrário, no cabeçalho MAC (Ethernet II) essa informação é desnecessária porque o cabeçalho Ethernet tem sempre um tamanho fixo de 14 bytes (6 bytes para o MAC de destino, 6 bytes para o MAC de origem e 2 bytes para o campo _EtherType_), permitindo ao equipamento saber de antemão onde começam os dados sem precisar de um campo de comprimento de cabeçalho.
+
+
+d) O campo de dados (_payload_) deste datagrama IPv4 tem `40 bytes`.
+
+Para calcular o tamanho do _payload_, subtrai-se o tamanho do cabeçalho IPv4 (`Header Length`) ao tamanho total do datagrama (`Total Length`), ambos presentes no cabeçalho IP:
+
+$ "Payload" = "Total length" - "Header Lenght" = 60 - 20 = 40 "bytes" $
+
+e) Não, o datagrama IP não foi fragmentado.
+Podemos confirmar isso através da análise conjunta de dois indicadores no cabeçalho IPv4:
+
+#pad(left: 2em)[
+  1. O campo _Fragment Offset_ tem o valor `0`, indicando que os dados começam no início do datagrama original.
+  2. A _flag_ MF (More Fragments) encontra-se desativada (`0`), o que confirma que não existem outros fragmentos a seguir a este (além de o tamanho total de `60 bytes` ser muito inferior ao MTU de `1500 bytes` da rede Ethernet).
+]
+
+
+#figure(
+  image(
+    "/imgs/RespostaQ2F.png",
+    width: 100%,
+  ),
+  caption: [Sequência de pacotes ICMP _Echo Request_ enviados pela máquina de origem ordenados por endereço fonte.],
+) <fig:respostaQ2f>
+
+f) Após ordenar os pacotes pelo endereço IP fonte e filtrar pelas mensagens ICMP enviadas pela máquina de origem (`172.26.156.27`) com destino a `193.136.9.240` (@fig:respostaQ2f), verifica-se que os únicos campos do cabeçalho IPv4 que variam de pacote para pacote são:
+
+#pad(left: 2em)[
+  1. Identification: Varia a cada novo pacote enviado, pois o sistema operativo atribui um identificador único a cada datagrama IP gerado para permitir a sua identificação individual (e eventual remontagem em caso de fragmentação).
+
+  2. Time to Live (TTL): Aumenta progressivamente em grupos de três pacotes (`TTL=1`, `TTL=2`, `TTL=3`, etc.). Isto acontece porque o tráfego capturado corresponde a um _traceroute_, técnica que incrementa o TTL para descobrir sucessivamente cada _router_ intermédio ao longo da rota até ao destino.
+
+  3. Header Checksum: Altera-se em todos os pacotes porque corresponde à soma de verificação de erros do cabeçalho IPv4; como os campos _Identification_ e TTL mudam a cada envio, o _checksum_ é recalculado de cada vez.
+]
+
+Todos os restantes campos do cabeçalho IPv4 (como Version, Header Length, Total Length, Flags, Fragment Offset, Protocol, Source Address e Destination Address) mantêm-se constantes ao longo de toda a sequência.
+
+
+#figure(
+  image(
+    "/imgs/RespostaQ2G.png",
+    width: 100%,
+  ),
+  caption: [Detalhe do cabeçalho IPv4 da resposta ICMP _Time-to-live exceeded_ enviada pelo 1.º salto (`172.26.254.254`).],
+) <fig:respostaQ2g1>
+
+#figure(
+  image(
+    "/imgs/RespostaQ2g.png",
+    width: 100%,
+  ),
+  caption: [Detalhe do cabeçalho IPv4 da resposta ICMP _Time-to-live exceeded_ enviada pelo 2.º salto (`172.16.1.12`).],
+) <fig:respostaQ2g2>
+
+
+#figure(
+  image(
+    "/imgs/RespostaQ2gg.png",
+    width: 100%,
+  ),
+  caption: [Detalhe do cabeçalho IPv4 da resposta ICMP _Time-to-live exceeded_ enviada pelo 3.º salto (`172.16.115.252`).],
+) <fig:respostaQ2g3>
+
+g)
+
+i. Analisando os cabeçalhos IPv4 das mensagens `Time-to-live exceeded` devolvidas pelos vários _routers_ intermédios (`#3339` a `#3347`), ilustradas nas @fig:respostaQ2g1, @fig:respostaQ2g2 e @fig:respostaQ2g3, verifica-se que o valor do campo TTL não permanece constante para todas as respostas:
+- 1.º salto (`172.26.254.254`, pacotes `#3339` a `#3341`): TTL = `254`
+- 2.º salto (`172.16.1.12`, pacotes `#3342` a `#3344`): TTL = `253`
+- 3.º salto (`172.16.115.252`, pacotes `#3345` a `#3347`): TTL = `253`
+
+Os equipamentos de rede envolvidos iniciam as suas respostas ICMP com um TTL predefinido de `255`, mas esse valor vai sendo decrementado em 1 unidade por cada _router_ de Camada 3 que a resposta atravessa no caminho de regresso até ao nosso computador. O 1.º _router_ chega com `254` (sofrendo 1 decremento), enquanto o 2.º e o 3.º _routers_ chegam ambos com `253` (sofrendo 2 decrementos no regresso — o que indica que ambos atravessam o mesmo número de _routers_ de Camada 3 para voltar ao nosso _host_, operando o equipamento intermédio entre eles em Camada 2/MPLS transparente ao IP ou seguindo uma rota de retorno com o mesmo número de saltos).
+
+ii. Porque a mensagem de erro _ICMP Time-to-live exceeded_ é um novo datagrama IP gerado pelo _router_ intermédio com o objetivo de garantir que o aviso de erro consegue regressar com sucesso até ao equipamento de origem (`172.26.156.27`). Se o _router_ enviasse essa resposta com um TTL baixo (como `1` ou `2`), o pacote de erro expiraria a meio do caminho de regresso antes de alcançar o nosso computador, fazendo com que a origem nunca chegasse a receber a notificação do _traceroute_.
+
+h)
+
+i. A rota até ao servidor `marco.uminho.pt` (`193.136.9.240`) tem 27 saltos e divide-se em três fases principais:
+
+#pad(left: 2em)[
+  1. EUA (Saltos 1 a 10): O tráfego sai da rede do fornecedor *cloud* nos Estados Unidos (Akamai/Linode) e segue pelo operador internacional Cogent com tempos de resposta muito baixos (abaixo de `15 ms`).
+
+  2. Travessia do Atlântico e chegada à Europa (Saltos 11 a 17): Entre o salto 10 (EUA, `6.1 ms`) e o salto 11 (Espanha, `78.9 ms`) dá-se a travessia do Oceano Atlântico por cabo submarino, que é o ponto mais marcante da rota devido ao aumento imediato de cerca de `73 ms` na latência. Depois passa por Madrid e entra na rede académica europeia GÉANT em Lisboa.
+
+  3. Portugal e UMinho (Saltos 18 a 27): O tráfego entra na rede nacional FCCN (Lisboa e Porto), passa pela _firewall_ da Universidade do Minho (salto 23) e chega finalmente ao servidor `marco.uminho.pt` no salto 27 com um tempo médio total de `98.0 ms`.
+]
+
+ii. Não existe qualquer congestionamento nem falha de rede. Os tempos de resposta mantêm-se estáveis ao longo de todo o percurso — a única subida acentuada acontece no salto 11 (`78.9 ms`), o que é perfeitamente normal por causa da longa distância física atravessada no Oceano Atlântico.
+
+Quanto aos saltos que mostram `100% No reply` (saltos 8, 22, 24, 25 e 26), não representam perdas reais de pacotes, pois os dados continuam a passar e chegam sem erros ao destino final (`0%` de perda no salto 27). Isso acontece apenas porque esses _routers_ e _firewalls _(especialmente dentro da rede da UMinho) estão configurados por motivos de segurança para bloquear respostas ICMP para o exterior.
+
+=== Pergunta 3
+Pretende-se agora analisar a fragmentação de pacotes IP. Capture com o  Wireshark o tráfego gerado pelo comando ping <opção> SIZE marco.uminho.pt,  onde a opção –l (Windows) ou –s (Linux, Mac) define o número de bytes enviados  no campo de dados do pacote ICMP, e SIZE = 6100+NG, sendo NG o número do  grupo. Observe o tráfego capturado.
+
+a. Localize a primeira mensagem ICMP. i) Porque é que houve necessidade  de fragmentar o pacote inicial? ii) Em que equipamento da rede ocorreu  essa fragmentação?
+
+b. Imprima o primeiro fragmento do datagrama IP. i) Que informação no  cabeçalho indica que o datagrama foi fragmentado? ii) Que informação  no cabeçalho IP indica que se trata do primeiro fragmento? iii) Qual é o  tamanho deste fragmento?
+
+c. Imprima o segundo fragmento do datagrama IP original. Que informação  do cabeçalho IP indica que não se trata do primeiro fragmento? Há mais  fragmentos? O que nos permite afirmar isso?
+
+d. Indique os campos que mudam no cabeçalho IP entre os diferentes  fragmentos, e explique a forma como essa informação permite  reconstruir o datagrama original.
+
+e. Como se deteta o último fragmento correspondente ao datagrama  original? Estabeleça um filtro no Wireshark que permita listar o último  fragmento do primeiro datagrama IP segmentado. (Sugestão: na caixa do  display filter escreva ip. e vá completando a expressão com as sugestões  apresentadas pelo Wireshark. Use os operadores ==, !, >, <, ||, &&).
+
+f.  Identifique o equipamento onde o datagrama IP original é reconstruído a  partir dos fragmentos. A reconstrução poderia ter ocorrido noutro  equipamento diferente do identificado? Porquê?
+
+g. Por que razão apenas o primeiro fragmento de cada pacote é identificado  como sendo um pacote ICMP?
+
+h. Sabendo que a opção -f (Windows), -M do (Linux) ou –D (Mac) ativa a  flag “Don’t Fragment” (DF) no cabeçalho do IPv4, usando ping \<opção  DF\> \<opção pkt_size\> SIZE marco.uminho.pt, (opção pkt_size  = –l  (Windows) ou –s (Linux, Mac)) (e.g., no Linux: ping –M do –s SIZE  marco.uminho.pt), determine o valor máximo de SIZE sem que ocorra  fragmentação do pacote? Justifique o valor obtido, relacionando-o com o  MTU (Maximum Transmission Unit) da rede.
+
+#v(0.5em)
+*Resposta:*
+
+a) Ao localizar a primeira mensagem ICMP capturada no Wireshark (pacote n.º 1672, correspondente ao primeiro _Echo (ping) request_ enviado da máquina `172.26.156.27` para o servidor `193.136.9.240`), verifica-se que o datagrama IP remontado tem um tamanho total de 6129 bytes (resultante dos $6100 + 21 = 6121$ bytes de dados do _ping_ somados aos 8 bytes do cabeçalho ICMP, mais os 20 bytes do cabeçalho IPv4, totalizando $6121 + 8 + 20 = 6149$ bytes de camada de rede, sendo o último fragmento de 243 bytes).
+
+i. Porque o tamanho total do datagrama IP gerado pelo comando `ping` ultrapassa largamente o MTU (Maximum Transmission Unit) da rede física subjacente (tipicamente 1500 bytes nas redes Ethernet). Como a camada de ligação de dados não consegue transmitir numa única trama um pacote maior do que o seu MTU, o protocolo IPv4 teve de dividir o datagrama original em vários fragmentos menores para que pudessem circular na rede.
+
+ii. A fragmentação ocorreu logo no próprio equipamento de origem (o computador que executou o comando `ping`, com o endereço IP `172.26.156.27`). Como a captura do Wireshark foi realizada diretamente na interface de rede da máquina emissora e os pacotes já saem divididos em fragmentos antes mesmo de chegarem ao primeiro _router_ (_default gateway_), confirma-se que foi a pilha protocolar do próprio _host_ de origem a fragmentar o datagrama.
+
+b)
+
+#figure(
+  image(
+    "/imgs/RespostaQ3B.png",
+    width: 100%,
+  ),
+  caption: [Cabeçalho IPv4 do primeiro fragmento (`#1668`) do datagrama ICMP enviado para `marco.uminho.pt`.],
+) <fig:respostaQ3b>
+
+i. Como se vê na @fig:respostaQ3b, a presença da _flag_ MF (_More Fragments_) ativa a `1` (`Flags: 0x1, More fragments`), o que indica ao recetor que este pacote faz parte de uma sequência fragmentada e que existem mais fragmentos a seguir a este.
+
+ii. O campo Fragment Offset com o valor `0` (`Fragment Offset: 0`). Como o deslocamento (_offset_) mede a posição dos dados deste fragmento relativamente ao início do datagrama original, o valor zero confirma que transporta os primeiros bytes da mensagem e que é, portanto, o primeiro fragmento.
+
+iii. Ao nível da camada de rede (IPv4), o fragmento tem 1500 bytes de tamanho total (`Total Length: 1500`), compostos por 20 bytes de cabeçalho IPv4 (`Header Length: 20 bytes`) e 1480 bytes de dados (_payload_). Ao nível da camada física/ligação (trama Ethernet capturada), ocupa 1514 bytes no total (somando os 14 bytes do cabeçalho Ethernet II).
+
+c)
+
+#figure(
+  image(
+    "/imgs/RespostaQ3C.png",
+    width: 100%,
+  ),
+  caption: [Cabeçalho IPv4 do segundo fragmento (`#1669`) do datagrama IP original.],
+) <fig:respostaQ3c>
+
+De acordo com a captura apresentada na @fig:respostaQ3c, o campo Fragment Offset apresenta um valor diferente de zero — concretamente `1480` (`Fragment Offset: 1480`). Este valor indica que os dados transportados neste pacote começam exatamente após os primeiros 1480 bytes de dados enviados no primeiro fragmento.
+
+Podemos afirmar que existem mais fragmentos porque a flag MF (More Fragments) continua ativa a `1` (`Flags: 0x1, More fragments`), sinalizando que este ainda não é o último bloco do datagrama original e que o equipamento de destino deve continuar à espera de fragmentos subsequentes.
+
+d) Ao comparar os cabeçalhos IPv4 dos vários fragmentos pertencentes ao mesmo datagrama (`Identification: 0x75e8`), verifica-se que alteram apenas quatro campos:
+
+1. Fragment Offset: Muda sequencialmente (`0` no 1.º fragmento, `1480` no 2.º, `2960` no 3.º, `4440` no 4.º e `5920` no 5.º e último fragmento).
+2. Flags (More Fragments - MF): Mantém-se a `1` (`0x1`) em todos os fragmentos intermédios e passa para `0` (`0x0`) apenas no último fragmento (`#1672`).
+3. Total Length: É de `1500` bytes nos primeiros quatro fragmentos e muda para `229` bytes no último fragmento (que transporta apenas os dados restantes).
+4. Header Checksum: É recalculado em cada fragmento (`0xcb8a`, `0xcad1`, ..., `0xed9d`) porque os campos acima sofrem alterações.
+
+Como esta informação permite reconstruir o datagrama original:
+
+- Agrupamento: O equipamento de destino utiliza primeiro os campos constantes (Identification, Source Address, Destination Address e Protocol) para saber que todos estes fragmentos pertencem exatamente ao mesmo datagrama original.
+
+- Ordenação dos dados: Com base no valor do Fragment Offset, o destino sabe a posição exata (em bytes) onde cada bloco de dados deve ser encaixado na memória, garantindo a ordem correta mesmo que os fragmentos cheguem fora de sequência pela rede.
+
+- Deteção do fim da mensagem: Quando recebe o fragmento que tem a flag MF a `0` e soma o respetivo Fragment Offset ao tamanho dos seus dados (`Total Length - 20`), o destino conhece o tamanho total exato do datagrama e confirma que já recebeu todos os pedaços para remontar o pacote completo.
+
+e) Como se deteta o último fragmento:
+O último fragmento de um datagrama IP segmentado é identificado pela combinação de duas condições no cabeçalho IPv4:
+1. A flag MF (More Fragments) encontra-se a `0` (desativada), indicando que já não existem mais fragmentos a seguir.
+2. O campo Fragment Offset apresenta um valor maior que `0` (o que o distingue de um pacote normal que nunca chegou a ser fragmentado, o qual também tem `MF = 0`, mas tem `Fragment Offset = 0`).
+
+Filtro no Wireshark para listar o último fragmento do primeiro datagrama:
+Para isolar especificamente o último fragmento do primeiro datagrama enviado (`Identification: 0x75e8`), aplica-se a seguinte expressão na barra de display filter:
+`ip.id == 0x75e8 && ip.flags.mf == 0 && ip.frag_offset > 0`
+
+f) Equipamento onde ocorre a reconstrução:
+O datagrama IP original é reconstruído exclusivamente no equipamento de destino final — neste caso, no servidor `marco.uminho.pt` (com o endereço IP `193.136.9.240`), para os pedidos (_Echo request_), e no computador de origem (`172.26.156.27`), para as respetivas respostas (_Echo reply_).
+
+A reconstrução poderia ter ocorrido noutro equipamento diferente? Porquê?
+Não, não poderia ter ocorrido em nenhum equipamento intermédio (como _routers_ ou _switches_). Na arquitetura da Internet (protocolo IPv4), os _routers_ ao longo do percurso apenas encaminham cada fragmento de forma independente, com base no seu cabeçalho IP, sem os reter nem remontar. Isto acontece por três razões principais:
+1. Independência de rotas: Os fragmentos de um mesmo datagrama podem seguir caminhos diferentes pela rede até ao destino, pelo que um *router* intermédio pode nem sequer receber todos os fragmentos.
+2. Desempenho e memória: Exigir que os _routers_ armazenem fragmentos em buffer e aguardem pela chegada de todos para os remontar consumiria demasiada memória e processamento, introduzindo atrasos elevados no encaminhamento do tráfego.
+3. Possibilidade de nova fragmentação: Se um fragmento atravessar posteriormente uma ligação com um MTU ainda mais pequeno, pode voltar a ser subdividido sem necessidade de ter sido remontado antes.
+
+g) Quando um datagrama IP é fragmentado, o cabeçalho de nível superior — neste caso, o cabeçalho ICMP (8 bytes, que contém o tipo de mensagem Echo Request/Reply, o código, o _checksum_, o identificador e o número de sequência) — não é duplicado em todos os fragmentos.
+
+Esse cabeçalho encontra-se encapsulado apenas no início dos dados do primeiro fragmento (`Fragment Offset: 0`). Os restantes fragmentos transportam exclusivamente a continuação dos dados (*payload* da mensagem _ping_) precedidos apenas por um novo cabeçalho IPv4.
+
+Assim, ao inspecionar cada fragmento individualmente na rede:
+
+- O primeiro fragmento contém logo a seguir ao cabeçalho IPv4 os 8 bytes do cabeçalho ICMP, permitindo aos analisadores de protocolos (como o Wireshark, quando a remontagem de IPv4 está desativada) identificá-lo e descodificá-lo como um pacote ICMP.
+
+- Os fragmentos seguintes (`Fragment Offset > 0`), apesar de manterem o campo `Protocol: ICMP (1)` no cabeçalho IPv4, transportam apenas bytes de dados brutos sem qualquer cabeçalho ICMP no início, sendo por isso apresentados simplesmente como fragmentos IPv4 (Fragmented IP protocol).
+
+h) Executando o comando `ping -M do -s SIZE marco.uminho.pt` no terminal, verifica-se que o valor máximo de `SIZE` que permite obter resposta sem ocorrer fragmentação é `1472` bytes. Se tentarmos enviar um pacote com `SIZE = 1473`, o sistema operativo rejeita o envio com a mensagem de erro `ping: local error: message too long, mtu=1500`.
+
+Justificação e relação com o MTU da rede:
+O MTU (Maximum Transmission Unit) da rede Ethernet utilizada é de 1500 bytes, o que representa o tamanho máximo total (em bytes) que um datagrama IPv4 pode ter para ser encapsulado e transmitido numa única trama de camada de ligação sem ser dividido.
+
+Como o datagrama IPv4 tem de transportar os cabeçalhos protocolares juntamente com os dados do utilizador (`SIZE`), temos de descontar o espaço ocupado por esses cabeçalhos ao MTU total:
+- Cabeçalho IPv4: 20 bytes (sem opções adicionais)
+- Cabeçalho ICMP: 8 bytes
+- Overhead total dos cabeçalhos: $20 + 8 = 28 "bytes"$
+
+Subtraindo esses 28 bytes ao MTU da rede, obtemos o limite máximo para o campo de dados do pacote ICMP (`SIZE`):
+
+$ "SIZE"_"máx" = "MTU" - ("Cabeçalho IPv4" + "Cabeçalho ICMP") = 1500 - (20 + 8) = 1472 "bytes" $
+
+Assim, com `SIZE = 1472`, o datagrama IPv4 fica exatamente com $1472 + 8 + 20 = 1500 "bytes"$, coincidindo com o MTU máximo da rede e evitando a fragmentação.
+
+= Parte 2: Endereçamento e Encamninhamento IP
 == Atribuição de endereços
 === Pergunta 1
 Atribua um conjunto de *endereços IP classe B válidos* (públicos) aos diversos  sistemas da SCR, devendo o seu nº de grupo estar presente *no segundo octeto*  da componente de rede. Use máscaras (prefixos) de rede que respeitem a divisão  clássica de endereçamento por classes (ver a tabela em anexo). #underline[O  endereçamento entre os routers deve manter-se inalterado.]
@@ -44,6 +311,8 @@ Atribua um conjunto de *endereços IP classe B válidos* (públicos) aos diverso
 *b)* Escolha um endereço IP atribuido a uma interface de rede e, recorrendo  ao operador lógico AND, explique como a máscara de rede permite  identificar as suas componentes de rede e de _host_?
 
 *c)* Faria sentido o CORE atribuir um endereço IP aos _switches_? Justifique.
+
+*Resposta:*
 
 a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas distintas de Classe B (com a máscara clássica `/16` ou `255.255.0.0`), mantendo o número do grupo (`21`) fixo no segundo octeto e preservando o endereçamento interno original (`10.0.x.0/24`) entre os routers:
 
@@ -55,6 +324,7 @@ a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas 
 
 - Rede do _router_ `n6` (`132.21.0.0/16`): Interface do router `n6` com o endereço `132.21.0.1/16` e computador `n11` com `132.21.0.9/16`.
 
+*(Nota: Basta anexar a captura de ecrã da topologia configurada no simulador CORE.)*
 
 Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo router local como _default gateway_ e garantiu-se o encaminhamento (através dos protocolos de _routing_ nos routers). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
 
@@ -87,6 +357,8 @@ Considere que dispõe apenas do endereço de rede que atribuiu anteriormente ao 
 *c)* Indique a gama de endereços IP disponíveis para cada departamento,  tendo em atenção os endereços reservados.
 
 *d)* Garanta e verifique que a conectividade IP entre os vários  departamentos é mantida. Explique como procedeu e chame o docente  para demonstrar a correta conetividade atingida.
+
+*Resposta:*
 
 a) Partindo da rede base de Classe B `129.21.0.0/16`, optou-se por pedir emprestados 5 _bits_ à parte de _host_, passando assim para o prefixo `/21`.
 
