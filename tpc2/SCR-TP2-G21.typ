@@ -1,11 +1,10 @@
 #set text(lang: "pt")
-#import "@preview/fine-lncs:0.6.5": author, institute, lncs, proof, theorem
 
-#set text(lang: "pt")
+#import "@preview/fine-lncs:0.6.5": author, institute, lncs, proof, theorem
 
 #let inst_uminho = institute(
   "Universidade do Minho",
-  addr: "",
+  addr: "Largo do Paço 4704-553 Braga",
 )
 
 #show: lncs.with(
@@ -24,39 +23,51 @@
       insts: (inst_uminho),
       oicd: "a114812",
     ),
-    author("Esteban Yepez", insts: (inst_uminho), oicd: "a117634"),
+    author(
+      "Esteban Yepez",
+      insts: (inst_uminho),
+      oicd: "a117634",
+    ),
   ),
   // bibliography: bibliography("refs.bib"),
   // optional configuration of page (takes all page parameter)
   // page_config: (paper: "a4")
 )
 
-= Parte 1: Datagramas IP e Fragmentação
+= Datagramas IP e Fragmentação
 == Captura de tráfego IP
 === Pergunta 1
-Para verificar o comportamento do traceroute, implemente no CORE a topologia  apresentada na Figura 1.   Atribua às redes com hosts os endereços 200.\<nº grupo\>.\<nº grupo\>.X/24, 201.\<nº  grupo\>.\<nº grupo\>.X/24, 202. ... e 203. ...,  respetivamente.   Em X, mantenha o valor atribuído automaticamente pelo CORE. Nas restantes redes use  os endereços atribuídos pelo CORE.   Escolha um host e chame-lhe PC1. Atribua o nome PC2 ao host diametralmente oposto  ao PC1. Coloque esses nomes nos respetivos hosts da topologia e arranque a rede.   Active o Wireshark no host PC1. Recorde que no CORE poderá não haver conectividade  IP imediata entre os hosts até que o anúncio das rotas estabilize.
+Para verificar o comportamento do traceroute, implemente no CORE a topologia  apresentada na @fig:ex-topologia. Atribua às redes com _hosts_ os endereços 200.\<nº grupo\>.\<nº grupo\>.X/24, 201.\<nº  grupo\>.\<nº grupo\>.X/24, 202. ... e 203. ..., respetivamente. Em X, mantenha o valor atribuído automaticamente pelo CORE. Nas restantes redes use  os endereços atribuídos pelo CORE. Escolha um _host_ e chame-lhe PC1. Atribua o nome PC2 ao _host_ diametralmente oposto ao PC1. Coloque esses nomes nos respetivos _hosts_ da topologia e arranque a rede. Active o Wireshark no _host_ PC1. Recorde que no CORE poderá não haver conectividade  IP imediata entre os _hosts_ até que o anúncio das rotas estabilize.
+
+#figure(
+  image(
+    "/imgs/ex-topologia1.png",
+    width: 100%,
+  ),
+  caption: [Topologia física da rede.],
+) <fig:ex-topologia>
 
 #v(0.5em)
-*a.* Numa shell do PC1, execute o comando traceroute para o endereço IP do  PC2. Execute-o com a opção –I e depois sem esta opção. Registe e analise  o tráfego enviado e recebido pelo PC1 decorrente do traceroute, em  ambos os casos. Comente as diferenças observadas.
+*a)* Numa shell do PC1, execute o comando `traceroute` para o endereço IP do  PC2. Execute-o com a opção `–I` e depois sem esta opção. Registe e analise  o tráfego enviado e recebido pelo PC1 decorrente do traceroute, em  ambos os casos. Comente as diferenças observadas.
 
-*b.* Qual deve ser o valor inicial mínimo do campo TTL para alcançar o PC2?  Verifique na prática que a sua resposta está correta.
+*b)* Qual deve ser o valor inicial mínimo do campo TTL para alcançar o PC2?  Verifique na prática que a sua resposta está correta.
 
-*c.* Com base na informação obtida pelo traceroute –I, responda:
+*c)* Com base na informação obtida pelo `traceroute –I`, responda:
 
 #pad(left: 2em)[
-  *i.* Quais são os routers percorridos pelos pedidos gerados pelo  traceroute?
+  *i.* Quais são os _routers_ percorridos pelos pedidos gerados pelo  traceroute?
 ]
 
 #pad(left: 2em)[
-  *ii.* As rotas seguidas pelos pacotes de pedido e resposta são iguais,  mas em sentidos contrários? Justifique. (Sugestão: no PC2, faça  traceroute para o PC1 e identifique os routers percorridos).
+  *ii.* As rotas seguidas pelos pacotes de pedido e resposta são iguais,  mas em sentidos contrários? Justifique. (Sugestão: no PC2, faça  traceroute para o PC1 e identifique os _routers_ percorridos).
 ]
 
-*d.* Calcule o valor médio do tempo de ida-e-volta (Round-Trip Time) obtido,  indicando de forma clara como obteve esse valor. Para melhorar a média,  use seis probe packets , usando para tal a opção -q.
+*d)* Calcule o valor médio do tempo de ida-e-volta (_Round-Trip Time_) obtido, indicando de forma clara como obteve esse valor. Para melhorar a média, use seis _probe packets_, usando para tal a opção `-q`.
 
-*Resposta:*
+==== Resposta:
 
 === Pergunta 2
-Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado  no Windows não permite mudar o tamanho das mensagens a enviar. Porém, no  Linux/Mac, o traceroute permite indicar o tamanho do pacote ICMP através da  linha de comando, a seguir ao host de destino - ver man traceroute. Por exemplo,  traceroute -I router-di.uminho.pt  512).  Usando o Wireshark, capture o tráfego gerado pelo seguinte comando:       traceroute -I marco.uminho.pt (Linux/Mac); tracert marco.uminho.pt (Windows).  Pare a captura. Com base no tráfego capturado, identifique os pedidos ICMP  Echo Request e o conjunto de mensagens devolvidas como resposta.     Selecione a primeira mensagem ICMP capturada e centre a análise no nível  protocolar IP (expanda o tab correspondente na janela de detalhe do Wireshark).   Através da análise do cabeçalho IP diga:
+Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado  no Windows não permite mudar o tamanho das mensagens a enviar. Porém, no  Linux/Mac, o traceroute permite indicar o tamanho do pacote ICMP através da  linha de comando, a seguir ao _host_ de destino - ver `man traceroute`. Por exemplo,  `traceroute -I router-di.uminho.pt  512`).  Usando o Wireshark, capture o tráfego gerado pelo seguinte comando:       `traceroute -I marco.uminho.pt` (Linux/Mac); `tracert marco.uminho.pt` (Windows).  Pare a captura. Com base no tráfego capturado, identifique os pedidos ICMP  Echo Request e o conjunto de mensagens devolvidas como resposta. Selecione a primeira mensagem ICMP capturada e centre a análise no nível  protocolar IP (expanda o tab correspondente na janela de detalhe do Wireshark). Através da análise do cabeçalho IP diga:
 
 #v(0.5em)
 
@@ -75,25 +86,24 @@ Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado 
 *g)* Ordene o tráfego capturado por endereço destino e encontre a série de  respostas ICMP TTL exceeded enviadas ao seu computador.
 
 #pad(left: 2.5em)[
-  *i)* Qual é o valor do campo TTL? Esse valor permanece constante  para todas as mensagens de resposta ICMP TTL exceeded  enviados ao seu host? Porquê?
+  *i.* Qual é o valor do campo TTL? Esse valor permanece constante  para todas as mensagens de resposta ICMP TTL exceeded  enviados ao seu _host_? Porquê?
 ]
 #pad(left: 2.5em)[
-  *ii)* Porque razão as mensagens de resposta ICMP TTL Exceeded são  sempre enviadas na origem com um valor TTL relativamente  alto?
+  *ii.* Porque razão as mensagens de resposta ICMP TTL Exceeded são  sempre enviadas na origem com um valor TTL relativamente  alto?
 ]
-
 
 *h)* Num browser introduza a URL https://traceroute-online.com, para aceder  ao serviço de traceroute alojado num servidor dos E.U.A.. A partir daí  faça traceroute para marco.uminho.pt e aguarde pelos resultados.
 
 #pad(left: 2.5em)[
-  *i)* Comente a rota obtida, destacando os aspetos que considera mais  significativos.
+  *i.* Comente a rota obtida, destacando os aspetos que considera mais  significativos.
 ]
 
 #pad(left: 2.5em)[
-  *ii)* Analisando os tempos de resposta e as perdas de pacotes, diga,  justificando, se nessa rota há algum nó com um possível  congestão de tráfego e/ou problema de outra natureza.
+  *ii.* Analisando os tempos de resposta e as perdas de pacotes, diga,  justificando, se nessa rota há algum nó com um possível  congestão de tráfego e/ou problema de outra natureza.
 ]
 
 #v(0.5em)
-*Resposta:*
+==== Resposta:
 
 #figure(
   image(
@@ -102,6 +112,7 @@ Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado 
   ),
   caption: [Captura do Wireshark com o detalhe do cabeçalho IPv4 da primeira mensagem ICMP enviada pelo comando _traceroute_.],
 ) <fig:respostaQ2abcde>
+
 
 a) Como se pode observar na @fig:respostaQ2abcde o endereço IPv4 atribuído à interface de rede ativa do computador de origem (`Source Address`) é `172.26.156.27`.
 
@@ -203,7 +214,7 @@ ii. Não existe qualquer congestionamento nem falha de rede. Os tempos de respos
 Quanto aos saltos que mostram `100% No reply` (saltos 8, 22, 24, 25 e 26), não representam perdas reais de pacotes, pois os dados continuam a passar e chegam sem erros ao destino final (`0%` de perda no salto 27). Isso acontece apenas porque esses _routers_ e _firewalls _(especialmente dentro da rede da UMinho) estão configurados por motivos de segurança para bloquear respostas ICMP para o exterior.
 
 === Pergunta 3
-Pretende-se agora analisar a fragmentação de pacotes IP. Capture com o  Wireshark o tráfego gerado pelo comando ping <opção> SIZE marco.uminho.pt,  onde a opção –l (Windows) ou –s (Linux, Mac) define o número de bytes enviados  no campo de dados do pacote ICMP, e SIZE = 6100+NG, sendo NG o número do  grupo. Observe o tráfego capturado.
+Pretende-se agora analisar a fragmentação de pacotes IP. Capture com o  Wireshark o tráfego gerado pelo comando `ping <opção> SIZE marco.uminho.pt`,  onde a opção `–l` (Windows) ou `–s` (Linux, Mac) define o número de bytes enviados  no campo de dados do pacote ICMP, e $"SIZE" = 6100+"NG"$, sendo NG o número do  grupo. Observe o tráfego capturado.
 
 #v(0.5em)
 *a.* Localize a primeira mensagem ICMP. *i)* Porque é que houve necessidade  de fragmentar o pacote inicial? *ii)* Em que equipamento da rede ocorreu  essa fragmentação?
@@ -223,7 +234,7 @@ Pretende-se agora analisar a fragmentação de pacotes IP. Capture com o  Wiresh
 *h.* Sabendo que a opção -f (Windows), -M do (Linux) ou –D (Mac) ativa a  flag “Don’t Fragment” (DF) no cabeçalho do IPv4, usando ping \<opção  DF\> \<opção pkt_size\> SIZE marco.uminho.pt, (opção pkt_size  = –l  (Windows) ou –s (Linux, Mac)) (e.g., no Linux: ping –M do –s SIZE  marco.uminho.pt), determine o valor máximo de SIZE sem que ocorra  fragmentação do pacote? Justifique o valor obtido, relacionando-o com o  MTU (Maximum Transmission Unit) da rede.
 
 #v(0.5em)
-*Resposta:*
+==== Resposta:
 
 a) Ao localizar a primeira mensagem ICMP capturada no Wireshark (pacote n.º 1672, correspondente ao primeiro _Echo (ping) request_ enviado da máquina `172.26.156.27` para o servidor `193.136.9.240`), verifica-se que o datagrama IP remontado tem um tamanho total de 6129 bytes (resultante dos $6100 + 21 = 6121$ bytes de dados do _ping_ somados aos 8 bytes do cabeçalho ICMP, mais os 20 bytes do cabeçalho IPv4, totalizando $6121 + 8 + 20 = 6149$ bytes de camada de rede, sendo o último fragmento de 243 bytes).
 
@@ -320,7 +331,7 @@ $ "SIZE"_"máx" = "MTU" - ("Cabeçalho IPv4" + "Cabeçalho ICMP") = 1500 - (20 +
 
 Assim, com `SIZE = 1472`, o datagrama IPv4 fica exatamente com $1472 + 8 + 20 = 1500 "bytes"$, coincidindo com o MTU máximo da rede e evitando a fragmentação.
 
-= Parte 2: Endereçamento e Encamninhamento IP
+= Endereçamento e Encamninhamento IP
 == Atribuição de endereços
 === Pergunta 1
 Atribua um conjunto de *endereços IP classe B válidos* (públicos) aos diversos  sistemas da SCR, devendo o seu nº de grupo estar presente *no segundo octeto*  da componente de rede. Use máscaras (prefixos) de rede que respeitem a divisão  clássica de endereçamento por classes (ver a tabela em anexo). #underline[O  endereçamento entre os routers deve manter-se inalterado.]
@@ -331,7 +342,7 @@ Atribua um conjunto de *endereços IP classe B válidos* (públicos) aos diverso
 
 *c)* Faria sentido o CORE atribuir um endereço IP aos _switches_? Justifique.
 
-*Resposta:*
+==== Resposta:
 
 a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas distintas de Classe B (com a máscara clássica `/16` ou `255.255.0.0`), mantendo o número do grupo (`21`) fixo no segundo octeto e preservando o endereçamento interno original (`10.0.x.0/24`) entre os routers:
 
@@ -343,9 +354,12 @@ a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas 
 
 - Rede do _router_ `n6` (`132.21.0.0/16`): Interface do router `n6` com o endereço `132.21.0.1/16` e computador `n11` com `132.21.0.9/16`.
 
-*(Nota: Basta anexar a captura de ecrã da topologia configurada no simulador CORE.)*
+#figure(
+  image("/imgs/SubNeting.jpg", width: 100%),
+  caption: [],
+) <fig:SubNetting>
 
-Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo router local como _default gateway_ e garantiu-se o encaminhamento (através dos protocolos de _routing_ nos routers). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
+Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo _router_ local como _default gateway_ e garantiu-se o encaminhamento (através dos protocolos de _routing_ nos _routers_). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
 
 b) Escolhendo, por exemplo, o endereço atribuído ao computador `n8` (`129.21.0.3`) com a máscara de Classe B `255.255.0.0` (`/16`), podemos separar a parte que identifica a rede da parte que identifica o equipamento (_host_) convertendo ambos os valores para binário e aplicando a operação lógica AND bit a bit (onde o resultado só é `1` se ambos os bits forem `1`):
 
@@ -359,11 +373,11 @@ Como a máscara permite identificar cada componente:
 
 - Componente de Rede: Os bits a `1` na máscara (os primeiros 16 bits) preservam exatamente os bits originais do endereço IP durante a operação AND. Isto revela que o endereço pertence à rede `129.21.0.0`.
 
-- Componente de Host: Os bits a `0` na máscara (os últimos 16 bits) anulam a parte final do endereço IP na operação AND, indicando quais são os bits reservados para identificar o equipamento dentro dessa rede — neste caso, `0.3` (que corresponde ao _host_ número 3 da rede `129.21.0.0`).
+- Componente de _Host_: Os bits a `0` na máscara (os últimos 16 bits) anulam a parte final do endereço IP na operação AND, indicando quais são os bits reservados para identificar o equipamento dentro dessa rede — neste caso, `0.3` (que corresponde ao _host_ número 3 da rede `129.21.0.0`).
 
 c) Não, não faria sentido. Um _switch_ tradicional opera na Camada 2 (Ligação de Dados) do modelo OSI e encaminha tramas (_frames_) com base nos endereços físicos (MAC) das placas de rede, sendo completamente transparente ao endereçamento lógico de Camada 3 (IP).
 
-Como os _switches_ no CORE atuam apenas como concentradores para interligar os terminais (`n8` e `n9`) ao router (`n5`) dentro da mesma rede local, não participam no encaminhamento de pacotes entre redes distintas nem precisam de um endereço IP para cumprir a sua função de comutação. (A única exceção na prática real seria em _switches_ geríveis que precisassem de um IP apenas para administração remota, o que não se aplica ao encaminhamento de tráfego na topologia).
+Como os _switches_ no CORE atuam apenas como concentradores para interligar os terminais (`n8` e `n9`) ao _router_ (`n5`) dentro da mesma rede local, não participam no encaminhamento de pacotes entre redes distintas nem precisam de um endereço IP para cumprir a sua função de comutação. (A única exceção na prática real seria em _switches_ geríveis que precisassem de um IP apenas para administração remota, o que não se aplica ao encaminhamento de tráfego na topologia).
 
 == Definição de Sub-redes
 === Pergunta 1
@@ -371,19 +385,19 @@ Considere que dispõe apenas do endereço de rede que atribuiu anteriormente ao 
 #v(0.5em)
 *a)* Apresente uma imagem que mostre claramente o esquema de  endereçamento de subredes adotado. Deve justificar as opções tomadas.
 
-*b)* Qual a máscara de rede que usou (em formato CIDR, decimal e binário)?  Quantos hosts IP pode interligar no máximo em cada departamento?  Quantos endereços de sub-rede ficam disponíveis para uso futuro?  Justifique.
+*b)* Qual a máscara de rede que usou (em formato CIDR, decimal e binário)?  Quantos _hosts_ IP pode interligar no máximo em cada departamento?  Quantos endereços de sub-rede ficam disponíveis para uso futuro?  Justifique.
 
 *c)* Indique a gama de endereços IP disponíveis para cada departamento,  tendo em atenção os endereços reservados.
 
 *d)* Garanta e verifique que a conectividade IP entre os vários  departamentos é mantida. Explique como procedeu e chame o docente  para demonstrar a correta conetividade atingida.
 
-*Resposta:*
+==== Resposta:
 
 a) Partindo da rede base de Classe B `129.21.0.0/16`, optou-se por pedir emprestados 5 _bits_ à parte de _host_, passando assim para o prefixo `/21`.
 
 Justificação das opções tomadas:
 
-1. Necessidade de sub-redes: A topologia da SCR precisa de 4 sub-redes para os departamentos atuais (ligados aos routers `n5`, `n3`, `n6` e `n4`) e de uma reserva de pelo menos 5 sub-redes para crescimento futuro. Isto significa que precisamos de, no mínimo, 9 sub-redes ($4 + 5 = 9$).
+1. Necessidade de sub-redes: A topologia da SCR precisa de 4 sub-redes para os departamentos atuais (ligados aos _routers_ `n5`, `n3`, `n6` e `n4`) e de uma reserva de pelo menos 5 sub-redes para crescimento futuro. Isto significa que precisamos de, no mínimo, 9 sub-redes ($4 + 5 = 9$).
 
 2. Escolha dos bits: Utilizar apenas 3 bits daria 8 sub-redes ($2^3 = 8$), o que não chega. Usar 4 _bits_ daria 16 sub-redes ($2^4 = 16$), que já serviria, mas deixaria pouca margem. Ao escolher 5 _bits_, obtemos 32 sub-redes ($2^5 = 32$), garantindo bastante folga para o futuro sem comprometer o número de equipamentos por departamento.
 
@@ -415,14 +429,79 @@ b)
 
 Tendo em conta que, em cada sub-rede, o primeiro endereço está reservado para identificar a própria rede e o último serve como endereço de _broadcast_, os intervalos de endereços IP utilizáveis pelos equipamentos de cada departamento ficam distribuídos da seguinte maneira:
 
-- Departamento A (ligado aos routers `n5` e `n1`): Utiliza a sub-rede `129.21.0.0/21`. A gama de endereços IP disponíveis para os equipamentos vai de `129.21.0.1` a `129.21.7.254`, estando o endereço `129.21.7.255` reservado para _broadcast_. Na topologia configurada no CORE, o IP `129.21.0.1` foi atribuído à interface do router `n5`, enquanto os endereços `129.21.0.2` e `129.21.0.3` foram atribuídos aos computadores `n8` e `n9`, respetivamente.
+- Departamento A (ligado aos _routers_ `n5` e `n1`): Utiliza a sub-rede `129.21.0.0/21`. A gama de endereços IP disponíveis para os equipamentos vai de `129.21.0.1` a `129.21.7.254`, estando o endereço `129.21.7.255` reservado para _broadcast_. Na topologia configurada no CORE, o IP `129.21.0.1` foi atribuído à interface do _router_ `n5`, enquanto os endereços `129.21.0.2` e `129.21.0.3` foram atribuídos aos computadores `n8` e `n9`, respetivamente.
 
-- Departamento B (ligado ao router `n4`): Utiliza a sub-rede `129.21.8.0/21`. Os endereços IP utilizáveis situam-se entre `129.21.8.1` e `129.21.15.254`, sendo o `129.21.15.255` o endereço de _broadcast_. Na topologia, o router `n4` ficou com o endereço `129.21.8.1` e o terminal (`MAQUINA`) com o endereço `129.21.8.2`.
+- Departamento B (ligado ao _router_ `n4`): Utiliza a sub-rede `129.21.8.0/21`. Os endereços IP utilizáveis situam-se entre `129.21.8.1` e `129.21.15.254`, sendo o `129.21.15.255` o endereço de _broadcast_. Na topologia, o _router_ `n4` ficou com o endereço `129.21.8.1` e o terminal (`MAQUINA`) com o endereço `129.21.8.2`.
 
-- Departamento C (ligado ao router `n3`): Utiliza a sub-rede `129.21.16.0/21`. A gama disponível para atribuição aos equipamentos vai de `129.21.16.1` a `129.21.23.254`, ficando o `129.21.23.255` reservado para _broadcast_. No simulador, o router `n3` recebeu o endereço `129.21.16.1` e o computador `n10` o endereço `129.21.16.2`.
+- Departamento C (ligado ao _router_ `n3`): Utiliza a sub-rede `129.21.16.0/21`. A gama disponível para atribuição aos equipamentos vai de `129.21.16.1` a `129.21.23.254`, ficando o `129.21.23.255` reservado para _broadcast_. No simulador, o _router_ `n3` recebeu o endereço `129.21.16.1` e o computador `n10` o endereço `129.21.16.2`.
 
-- Departamento D (ligado ao router `n6`): Utiliza a sub-rede `129.21.24.0/21`. Os endereços IP disponíveis vão de `129.21.24.1` a `129.21.31.254`, com o endereço `129.21.31.255` reservado para _broadcast_. Na topologia, o router `n6` utiliza o endereço `129.21.24.1` e o computador `n11` o endereço `129.21.24.2`.
+- Departamento D (ligado ao _router_ `n6`): Utiliza a sub-rede `129.21.24.0/21`. Os endereços IP disponíveis vão de `129.21.24.1` a `129.21.31.254`, com o endereço `129.21.31.255` reservado para _broadcast_. Na topologia, o _router_ `n6` utiliza o endereço `129.21.24.1` e o computador `n11` o endereço `129.21.24.2`.
 
 - Sub-redes reservadas para uso futuro: As restantes 28 sub-redes, que vão desde o bloco `129.21.32.0/21` até ao bloco `129.21.248.0/21` (disponibilizando endereços utilizáveis entre `129.21.32.1` e `129.21.255.254`, respeitando os respetivos endereços de rede e de _broadcast_ de cada bloco), ficam livres para futuras expansões da rede da SCR.
 
 == Encaminhamento IP
+=== Pergunta 1
+Para o _router_ $R_A$ e o servidor do departamento A, execute o comando `netstat –rn`  para consultar a tabela de encaminhamento unicast (IPv4). Inclua no seu  relatório as tabelas de encaminhamento obtidas. Se necessário, consulte o  manual (`man route`) para esclarecer os detalhes sobre as tabelas de  encaminhamento.
+
+i. Considere que ao _router_ $R_A$ chega um pacote IP proveniente do  _host_ dum outro departamento (à sua escolha) e destinado ao  servidor. Descreva detalhadamente como esse _router_ encaminha  o pacote usando a sua tabela de encaminhamento.
+
+ii. Considere que o servidor envia um pacote de resposta ao _host_  acima referido. Descreva detalhadamente como o servidor usa a  sua tabela de encaminhamento para enviar esse pacote de dados.
+
+==== Resposta
+
+=== Pergunta 2
+Diga, justificando, se na rede está a ser usado encaminhamento estático ou  dinâmico (e.g., baseado no protocolo OSPF - _Open Shortest Path First_). (Sugestão:  analise os processos que estão a correr em cada sistema (_hosts_, _routers_) usando,  por exemplo, o comando `ps -ax`).
+
+==== Resposta
+
+=== Pergunta 3
+Escolha um PC da rede que esteja o mais distante possível em termos de saltos  (_hops_) do servidor. Recorrendo ao comando `traceroute –I`, responda às  seguintes questões:
+
+*i.* A rota das mensagens ICMP echo reply é a mesma, mas em  sentido inverso, da rota das mensagens ICMP echo request  trocadas entre esse PC e o servidor? Justifique. (Sugestão: trace a  rota do servidor para o PC selecionado, e vice-versa).
+
+*ii.* Em caso afirmativo à resposta anterior, altere as tabelas de  encaminhamento dos sistemas de forma que as rotas dos pedidos  e das respostas sejam diferentes. Em caso negativo, altere as  tabelas de encaminhamento para que as rotas dos pedidos e das  respostas sejam iguais. (Use os comandos route add e route del  para alterar as tabelas de encaminhamento – consulte o man  route). Apresente as tabelas de encaminhamento alteradas e os  comandos usados para tal. Prove com o traceroute que se  alcançaram as rotas pretendidas.
+
+==== Resposta
+
+=== Pergunta 4
+Por razões administrativas, admita que a rota por defeito (0.0.0.0 ou default) foi  retirada definitivamente da tabela de encaminhamento do servidor do  departamento A. Use o comando `route del` para o efeito.
+
+*a)* Que implicações tem esta medida para os utilizadores que acedem ao  servidor? Justifique.
+
+*b)* Adicione as rotas estáticas necessárias para restaurar a conectividade do  servidor com todos os sistemas internos da SCR, mas não com sistemas  externos (acessíveis através do _router_ $R_"ISP"$).
+
+*i.* Apresente os comandos usados e as tabelas de encaminhamento  alteradas.
+
+*ii.* Com o comando `ping`, teste a nova política de encaminhamento  garantindo que o servidor está acessível apenas para os sistemas  internos da SCR, mas não aos externos.
+
+==== Resposta
+
+=== Pergunta 5
+Altere a tabela de encaminhamento do $R_A$ por forma a passar pelo _router_ central  para chegar a qualquer departamento. Altera a tabela deste último de forma a  criar um _loop_ que impede a conectividade entre o departamento A e um  qualquer dos outros departamentos. Demonstre através do wireshark, traceroute  ou outros comandos que achar relevantes o impacto do problema criado.
+
+
+
+==== Resposta
+
+=== Pergunta 6
+Corrija o problema criado no _router_ central, evitando o loop. Apresente uma  solução de supernetting que no $R_A$ permita agregar as redes de dois dos outros  departamentos, mantendo o _router_ central como nó de trânsito no  encaminhamento para os mesmos (faça as alterações necessárias ao  endereçamento para tornar esta agregação possível). Apresente as alterações  efetuadas e chame o docente para demonstrar que a conetividade foi mantida.
+
+==== Resposta
+
+= Anexo
+
+#figure(
+  image(
+    "/imgs/formato-icmp.png",
+    width: 100%,
+  ),
+  caption: [Formato geral da mensagem ICMP (_header size_ = 8 bytes)],
+) <fig:formato-ICMP>
+
+#figure(
+  image(
+    "/imgs/endereco-ip.png",
+    width: 100%,
+  ),
+  caption: [Classes de endereço IP],
+) <fig:endereco-ip>
