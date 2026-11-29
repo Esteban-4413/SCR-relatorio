@@ -34,11 +34,31 @@
 = Parte 1: Datagramas IP e Fragmentação
 == Captura de tráfego IP
 === Pergunta 1
+Para verificar o comportamento do traceroute, implemente no CORE a topologia  apresentada na Figura 1.   Atribua às redes com hosts os endereços 200.\<nº grupo\>.\<nº grupo\>.X/24, 201.\<nº  grupo\>.\<nº grupo\>.X/24, 202. ... e 203. ...,  respetivamente.   Em X, mantenha o valor atribuído automaticamente pelo CORE. Nas restantes redes use  os endereços atribuídos pelo CORE.   Escolha um host e chame-lhe PC1. Atribua o nome PC2 ao host diametralmente oposto  ao PC1. Coloque esses nomes nos respetivos hosts da topologia e arranque a rede.   Active o Wireshark no host PC1. Recorde que no CORE poderá não haver conectividade  IP imediata entre os hosts até que o anúncio das rotas estabilize.
+
+#v(0.5em)
+*a.* Numa shell do PC1, execute o comando traceroute para o endereço IP do  PC2. Execute-o com a opção –I e depois sem esta opção. Registe e analise  o tráfego enviado e recebido pelo PC1 decorrente do traceroute, em  ambos os casos. Comente as diferenças observadas.
+
+*b.* Qual deve ser o valor inicial mínimo do campo TTL para alcançar o PC2?  Verifique na prática que a sua resposta está correta.
+
+*c.* Com base na informação obtida pelo traceroute –I, responda:
+
+#pad(left: 2em)[
+  *i.* Quais são os routers percorridos pelos pedidos gerados pelo  traceroute?
+]
+
+#pad(left: 2em)[
+  *ii.* As rotas seguidas pelos pacotes de pedido e resposta são iguais,  mas em sentidos contrários? Justifique. (Sugestão: no PC2, faça  traceroute para o PC1 e identifique os routers percorridos).
+]
+
+*d.* Calcule o valor médio do tempo de ida-e-volta (Round-Trip Time) obtido,  indicando de forma clara como obteve esse valor. Para melhorar a média,  use seis probe packets , usando para tal a opção -q.
 
 *Resposta:*
 
 === Pergunta 2
 Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado  no Windows não permite mudar o tamanho das mensagens a enviar. Porém, no  Linux/Mac, o traceroute permite indicar o tamanho do pacote ICMP através da  linha de comando, a seguir ao host de destino - ver man traceroute. Por exemplo,  traceroute -I router-di.uminho.pt  512).  Usando o Wireshark, capture o tráfego gerado pelo seguinte comando:       traceroute -I marco.uminho.pt (Linux/Mac); tracert marco.uminho.pt (Windows).  Pare a captura. Com base no tráfego capturado, identifique os pedidos ICMP  Echo Request e o conjunto de mensagens devolvidas como resposta.     Selecione a primeira mensagem ICMP capturada e centre a análise no nível  protocolar IP (expanda o tab correspondente na janela de detalhe do Wireshark).   Através da análise do cabeçalho IP diga:
+
+#v(0.5em)
 
 *a)* Qual é o endereço IP da interface ativa do seu computador?
 
@@ -85,16 +105,15 @@ Use agora o traceroute na sua máquina nativa. (N.B.: o tracert disponibilizado 
 
 a) Como se pode observar na @fig:respostaQ2abcde o endereço IPv4 atribuído à interface de rede ativa do computador de origem (`Source Address`) é `172.26.156.27`.
 
-b) No cabeçalho *Internet Protocol Version 4*, o campo _Protocol_ apresenta o valor decimal `1` (que corresponde a `0x01` em hexadecimal), indicado no Wireshark como `Protocol: ICMP (1)`.
+b) No cabeçalho _Internet Protocol Version 4_, o campo _Protocol_ apresenta o valor decimal `1` (que corresponde a `0x01` em hexadecimal), indicado no Wireshark como `Protocol: ICMP (1)`.
 
-Este campo serve para identificar qual é o protocolo da camada superior cujos dados estão encapsulados no *payload* do datagrama IP — neste caso, indica ao equipamento de destino que deve entregar os dados recebidos ao módulo do protocolo ICMP (Internet Control Message Protocol).
+Este campo serve para identificar qual é o protocolo da camada superior cujos dados estão encapsulados no _payload_ do datagrama IP — neste caso, indica ao equipamento de destino que deve entregar os dados recebidos ao módulo do protocolo ICMP (Internet Control Message Protocol).
 
 c) O cabeçalho IPv4 tem `20 bytes` (`Header Length: 20 bytes (5)`).
 
 Esta informação tem de estar explicitamente indicada no cabeçalho IP (através do campo IHL - Internet Header Length) porque o tamanho do cabeçalho IPv4 é variável: embora o tamanho base mínimo seja de 20 bytes, este pode crescer até 60 bytes caso sejam incluídas opções adicionais (_IP Options_). Assim, o recetor precisa de ler este campo para saber exatamente onde termina o cabeçalho IP e onde começam os dados (_payload_).
 
 Pelo contrário, no cabeçalho MAC (Ethernet II) essa informação é desnecessária porque o cabeçalho Ethernet tem sempre um tamanho fixo de 14 bytes (6 bytes para o MAC de destino, 6 bytes para o MAC de origem e 2 bytes para o campo _EtherType_), permitindo ao equipamento saber de antemão onde começam os dados sem precisar de um campo de comprimento de cabeçalho.
-
 
 d) O campo de dados (_payload_) deste datagrama IPv4 tem `40 bytes`.
 
@@ -109,7 +128,6 @@ Podemos confirmar isso através da análise conjunta de dois indicadores no cabe
   1. O campo _Fragment Offset_ tem o valor `0`, indicando que os dados começam no início do datagrama original.
   2. A _flag_ MF (More Fragments) encontra-se desativada (`0`), o que confirma que não existem outros fragmentos a seguir a este (além de o tamanho total de `60 bytes` ser muito inferior ao MTU de `1500 bytes` da rede Ethernet).
 ]
-
 
 #figure(
   image(
@@ -187,21 +205,22 @@ Quanto aos saltos que mostram `100% No reply` (saltos 8, 22, 24, 25 e 26), não 
 === Pergunta 3
 Pretende-se agora analisar a fragmentação de pacotes IP. Capture com o  Wireshark o tráfego gerado pelo comando ping <opção> SIZE marco.uminho.pt,  onde a opção –l (Windows) ou –s (Linux, Mac) define o número de bytes enviados  no campo de dados do pacote ICMP, e SIZE = 6100+NG, sendo NG o número do  grupo. Observe o tráfego capturado.
 
-a. Localize a primeira mensagem ICMP. i) Porque é que houve necessidade  de fragmentar o pacote inicial? ii) Em que equipamento da rede ocorreu  essa fragmentação?
+#v(0.5em)
+*a.* Localize a primeira mensagem ICMP. *i)* Porque é que houve necessidade  de fragmentar o pacote inicial? *ii)* Em que equipamento da rede ocorreu  essa fragmentação?
 
-b. Imprima o primeiro fragmento do datagrama IP. i) Que informação no  cabeçalho indica que o datagrama foi fragmentado? ii) Que informação  no cabeçalho IP indica que se trata do primeiro fragmento? iii) Qual é o  tamanho deste fragmento?
+*b.* Imprima o primeiro fragmento do datagrama IP. *i)* Que informação no  cabeçalho indica que o datagrama foi fragmentado? *ii)* Que informação  no cabeçalho IP indica que se trata do primeiro fragmento? *iii)* Qual é o  tamanho deste fragmento?
 
-c. Imprima o segundo fragmento do datagrama IP original. Que informação  do cabeçalho IP indica que não se trata do primeiro fragmento? Há mais  fragmentos? O que nos permite afirmar isso?
+*c.* Imprima o segundo fragmento do datagrama IP original. Que informação  do cabeçalho IP indica que não se trata do primeiro fragmento? Há mais  fragmentos? O que nos permite afirmar isso?
 
-d. Indique os campos que mudam no cabeçalho IP entre os diferentes  fragmentos, e explique a forma como essa informação permite  reconstruir o datagrama original.
+*d.* Indique os campos que mudam no cabeçalho IP entre os diferentes  fragmentos, e explique a forma como essa informação permite  reconstruir o datagrama original.
 
-e. Como se deteta o último fragmento correspondente ao datagrama  original? Estabeleça um filtro no Wireshark que permita listar o último  fragmento do primeiro datagrama IP segmentado. (Sugestão: na caixa do  display filter escreva ip. e vá completando a expressão com as sugestões  apresentadas pelo Wireshark. Use os operadores ==, !, >, <, ||, &&).
+*e.* Como se deteta o último fragmento correspondente ao datagrama  original? Estabeleça um filtro no Wireshark que permita listar o último  fragmento do primeiro datagrama IP segmentado. (Sugestão: na caixa do  display filter escreva ip. e vá completando a expressão com as sugestões  apresentadas pelo Wireshark. Use os operadores ==, !, >, <, ||, &&).
 
-f.  Identifique o equipamento onde o datagrama IP original é reconstruído a  partir dos fragmentos. A reconstrução poderia ter ocorrido noutro  equipamento diferente do identificado? Porquê?
+*f.*  Identifique o equipamento onde o datagrama IP original é reconstruído a  partir dos fragmentos. A reconstrução poderia ter ocorrido noutro  equipamento diferente do identificado? Porquê?
 
-g. Por que razão apenas o primeiro fragmento de cada pacote é identificado  como sendo um pacote ICMP?
+*g.* Por que razão apenas o primeiro fragmento de cada pacote é identificado  como sendo um pacote ICMP?
 
-h. Sabendo que a opção -f (Windows), -M do (Linux) ou –D (Mac) ativa a  flag “Don’t Fragment” (DF) no cabeçalho do IPv4, usando ping \<opção  DF\> \<opção pkt_size\> SIZE marco.uminho.pt, (opção pkt_size  = –l  (Windows) ou –s (Linux, Mac)) (e.g., no Linux: ping –M do –s SIZE  marco.uminho.pt), determine o valor máximo de SIZE sem que ocorra  fragmentação do pacote? Justifique o valor obtido, relacionando-o com o  MTU (Maximum Transmission Unit) da rede.
+*h.* Sabendo que a opção -f (Windows), -M do (Linux) ou –D (Mac) ativa a  flag “Don’t Fragment” (DF) no cabeçalho do IPv4, usando ping \<opção  DF\> \<opção pkt_size\> SIZE marco.uminho.pt, (opção pkt_size  = –l  (Windows) ou –s (Linux, Mac)) (e.g., no Linux: ping –M do –s SIZE  marco.uminho.pt), determine o valor máximo de SIZE sem que ocorra  fragmentação do pacote? Justifique o valor obtido, relacionando-o com o  MTU (Maximum Transmission Unit) da rede.
 
 #v(0.5em)
 *Resposta:*
@@ -305,7 +324,7 @@ Assim, com `SIZE = 1472`, o datagrama IPv4 fica exatamente com $1472 + 8 + 20 = 
 == Atribuição de endereços
 === Pergunta 1
 Atribua um conjunto de *endereços IP classe B válidos* (públicos) aos diversos  sistemas da SCR, devendo o seu nº de grupo estar presente *no segundo octeto*  da componente de rede. Use máscaras (prefixos) de rede que respeitem a divisão  clássica de endereçamento por classes (ver a tabela em anexo). #underline[O  endereçamento entre os routers deve manter-se inalterado.]
-
+#v(0.5em)
 *a)* Apresente uma imagem com o esquema de endereçamento usado na  rede da SCR. Teste a conetividade e #underline[*chame o docente*] para demonstrar a  correta conectividade atingida.
 
 *b)* Escolha um endereço IP atribuido a uma interface de rede e, recorrendo  ao operador lógico AND, explique como a máscara de rede permite  identificar as suas componentes de rede e de _host_?
@@ -349,7 +368,7 @@ Como os _switches_ no CORE atuam apenas como concentradores para interligar os t
 == Definição de Sub-redes
 === Pergunta 1
 Considere que dispõe apenas do endereço de rede que atribuiu anteriormente ao  departamento A para definir, por _subnetting_, um novo esquema de  endereçamento para as redes de todos os departamentos da SCR. Atribua  endereços às interfaces das subredes, reservando pelo menos cinco subredes  para uso futuro. Assuma que todos os endereços das sub-redes são usáveis.
-
+#v(0.5em)
 *a)* Apresente uma imagem que mostre claramente o esquema de  endereçamento de subredes adotado. Deve justificar as opções tomadas.
 
 *b)* Qual a máscara de rede que usou (em formato CIDR, decimal e binário)?  Quantos hosts IP pode interligar no máximo em cada departamento?  Quantos endereços de sub-rede ficam disponíveis para uso futuro?  Justifique.
@@ -382,29 +401,28 @@ A topologia apresentada na @fig:topologia-subredes documenta a configuração de
 
 b)
 - Máscara de rede utilizada:
-  - *CIDR:* `/21`
-  - *Decimal:* `255.255.248.0`
-  - *Binário:* `11111111.11111111.11111000.00000000`
+  - CIDR: `/21`
+  - Decimal: `255.255.248.0`
+  - Binário: `11111111.11111111.11111000.00000000`
 
-- Número máximo de _hosts_ IP por departamento:
-  - Com o prefixo `/21`, restam 11 bits para endereçar equipamentos ($32 - 21 = 11$), o que dá um total de 2048 endereços por sub-rede ($2^{11} = 2048$).
-  - Retirando o primeiro endereço (reservado para identificar a rede) e o último (reservado para _broadcast_), cada departamento consegue interligar no máximo 2046 _hosts_ ($2^{11} - 2$).
+- Número máximo de _hosts IP_ por departamento:
+  - Com o prefixo `/21`, restam 11 bits para endereçar equipamentos ($32 - 21 = 11$), o que dá um total de 2048 endereços por sub-rede ($2^11 = 2048$).
+  - Retirando o primeiro endereço (reservado para identificar a rede) e o último (reservado para _broadcast_), cada departamento consegue interligar no máximo 2046 _hosts_ ($2^11 - 2$).
 
 - *Sub-redes disponíveis para uso futuro:*
   - Assumindo que todas as sub-redes criadas podem ser utilizadas (incluindo a primeira e a última), temos 32 sub-redes no total ($2^5 = 32$).
   - Como já atribuímos 4 sub-redes aos departamentos existentes (`129.21.0.0/21`, `129.21.8.0/21`, `129.21.16.0/21` e `129.21.24.0/21`), sobram 28 sub-redes livres ($32 - 4 = 28$) para expansões futuras.
 
+Tendo em conta que, em cada sub-rede, o primeiro endereço está reservado para identificar a própria rede e o último serve como endereço de _broadcast_, os intervalos de endereços IP utilizáveis pelos equipamentos de cada departamento ficam distribuídos da seguinte maneira:
 
-Tendo em conta que, em cada sub-rede, o primeiro endereço está reservado para identificar a própria rede e o último serve como endereço de *broadcast*, os intervalos de endereços IP utilizáveis pelos equipamentos de cada departamento ficam distribuídos da seguinte maneira:
+- Departamento A (ligado aos routers `n5` e `n1`): Utiliza a sub-rede `129.21.0.0/21`. A gama de endereços IP disponíveis para os equipamentos vai de `129.21.0.1` a `129.21.7.254`, estando o endereço `129.21.7.255` reservado para _broadcast_. Na topologia configurada no CORE, o IP `129.21.0.1` foi atribuído à interface do router `n5`, enquanto os endereços `129.21.0.2` e `129.21.0.3` foram atribuídos aos computadores `n8` e `n9`, respetivamente.
 
-- *Departamento A (ligado aos routers `n5` e `n1`):* Utiliza a sub-rede `129.21.0.0/21`. A gama de endereços IP disponíveis para os equipamentos vai de `129.21.0.1` a `129.21.7.254`, estando o endereço `129.21.7.255` reservado para _broadcast_. Na topologia configurada no CORE, o IP `129.21.0.1` foi atribuído à interface do router `n5`, enquanto os endereços `129.21.0.2` e `129.21.0.3` foram atribuídos aos computadores `n8` e `n9`, respetivamente.
+- Departamento B (ligado ao router `n4`): Utiliza a sub-rede `129.21.8.0/21`. Os endereços IP utilizáveis situam-se entre `129.21.8.1` e `129.21.15.254`, sendo o `129.21.15.255` o endereço de _broadcast_. Na topologia, o router `n4` ficou com o endereço `129.21.8.1` e o terminal (`MAQUINA`) com o endereço `129.21.8.2`.
 
-- *Departamento B (ligado ao router `n4`):* Utiliza a sub-rede `129.21.8.0/21`. Os endereços IP utilizáveis situam-se entre `129.21.8.1` e `129.21.15.254`, sendo o `129.21.15.255` o endereço de _broadcast_. Na topologia, o router `n4` ficou com o endereço `129.21.8.1` e o terminal (`MAQUINA`) com o endereço `129.21.8.2`.
+- Departamento C (ligado ao router `n3`): Utiliza a sub-rede `129.21.16.0/21`. A gama disponível para atribuição aos equipamentos vai de `129.21.16.1` a `129.21.23.254`, ficando o `129.21.23.255` reservado para _broadcast_. No simulador, o router `n3` recebeu o endereço `129.21.16.1` e o computador `n10` o endereço `129.21.16.2`.
 
-- *Departamento C (ligado ao router `n3`):* Utiliza a sub-rede `129.21.16.0/21`. A gama disponível para atribuição aos equipamentos vai de `129.21.16.1` a `129.21.23.254`, ficando o `129.21.23.255` reservado para _broadcast_. No simulador, o router `n3` recebeu o endereço `129.21.16.1` e o computador `n10` o endereço `129.21.16.2`.
+- Departamento D (ligado ao router `n6`): Utiliza a sub-rede `129.21.24.0/21`. Os endereços IP disponíveis vão de `129.21.24.1` a `129.21.31.254`, com o endereço `129.21.31.255` reservado para _broadcast_. Na topologia, o router `n6` utiliza o endereço `129.21.24.1` e o computador `n11` o endereço `129.21.24.2`.
 
-- *Departamento D (ligado ao router `n6`):* Utiliza a sub-rede `129.21.24.0/21`. Os endereços IP disponíveis vão de `129.21.24.1` a `129.21.31.254`, com o endereço `129.21.31.255` reservado para _broadcast_. Na topologia, o router `n6` utiliza o endereço `129.21.24.1` e o computador `n11` o endereço `129.21.24.2`.
-
-- *Sub-redes reservadas para uso futuro:* As restantes 28 sub-redes, que vão desde o bloco `129.21.32.0/21` até ao bloco `129.21.248.0/21` (disponibilizando endereços utilizáveis entre `129.21.32.1` e `129.21.255.254`, respeitando os respetivos endereços de rede e de _broadcast_ de cada bloco), ficam inteiramente livres para futuras expansões da rede da SCR.
+- Sub-redes reservadas para uso futuro: As restantes 28 sub-redes, que vão desde o bloco `129.21.32.0/21` até ao bloco `129.21.248.0/21` (disponibilizando endereços utilizáveis entre `129.21.32.1` e `129.21.255.254`, respeitando os respetivos endereços de rede e de _broadcast_ de cada bloco), ficam livres para futuras expansões da rede da SCR.
 
 == Encaminhamento IP
