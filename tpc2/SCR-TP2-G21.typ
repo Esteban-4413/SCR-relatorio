@@ -118,11 +118,11 @@ a) Como se pode observar na @fig:respostaQ2abcde o endereço IPv4 atribuído à 
 
 b) No cabeçalho _Internet Protocol Version 4_, o campo _Protocol_ apresenta o valor decimal `1` (que corresponde a `0x01` em hexadecimal), indicado no Wireshark como `Protocol: ICMP (1)`.
 
-Este campo serve para identificar qual é o protocolo da camada superior cujos dados estão encapsulados no _payload_ do datagrama IP — neste caso, indica ao equipamento de destino que deve entregar os dados recebidos ao módulo do protocolo ICMP (Internet Control Message Protocol).
+Este campo serve para identificar qual é o protocolo da camada superior cujos dados estão encapsulados no _payload_ do datagrama IP — neste caso, indica ao equipamento de destino que deve entregar os dados recebidos ao módulo do protocolo ICMP (_Internet Control Message Protocol_).
 
 c) O cabeçalho IPv4 tem `20 bytes` (`Header Length: 20 bytes (5)`).
 
-Esta informação tem de estar explicitamente indicada no cabeçalho IP (através do campo IHL - Internet Header Length) porque o tamanho do cabeçalho IPv4 é variável: embora o tamanho base mínimo seja de 20 bytes, este pode crescer até 60 bytes caso sejam incluídas opções adicionais (_IP Options_). Assim, o recetor precisa de ler este campo para saber exatamente onde termina o cabeçalho IP e onde começam os dados (_payload_).
+Esta informação tem de estar explicitamente indicada no cabeçalho IP (através do campo IHL - _Internet Header Length_) porque o tamanho do cabeçalho IPv4 é variável: embora o tamanho base mínimo seja de 20 bytes, este pode crescer até 60 bytes caso sejam incluídas opções adicionais (_IP Options_). Assim, o recetor precisa de ler este campo para saber exatamente onde termina o cabeçalho IP e onde começam os dados (_payload_).
 
 Pelo contrário, no cabeçalho MAC (Ethernet II) essa informação é desnecessária porque o cabeçalho Ethernet tem sempre um tamanho fixo de 14 bytes (6 bytes para o MAC de destino, 6 bytes para o MAC de origem e 2 bytes para o campo _EtherType_), permitindo ao equipamento saber de antemão onde começam os dados sem precisar de um campo de comprimento de cabeçalho.
 
@@ -358,8 +358,6 @@ a) Para cumprir os requisitos pedidos, foram atribuídas quatro redes públicas 
   image("/imgs/SubNeting.jpg", width: 100%),
   caption: [],
 ) <fig:SubNetting>
-
-Para garantir e testar a conectividade, configurou-se em cada terminal o respetivo _router_ local como _default gateway_ e garantiu-se o encaminhamento (através dos protocolos de _routing_ nos _routers_). Por fim, executaram-se comandos `ping` entre os diferentes terminais (por exemplo, a partir do `n8` para os endereços `130.21.0.2`, `131.21.0.42` e `132.21.0.9`), confirmando que todos os pacotes chegam ao destino sem perdas.
 
 b) Escolhendo, por exemplo, o endereço atribuído ao computador `n8` (`129.21.0.3`) com a máscara de Classe B `255.255.0.0` (`/16`), podemos separar a parte que identifica a rede da parte que identifica o equipamento (_host_) convertendo ambos os valores para binário e aplicando a operação lógica AND bit a bit (onde o resultado só é `1` se ambos os bits forem `1`):
 
