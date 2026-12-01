@@ -544,10 +544,47 @@ Para o _router_ $R_A$ e o servidor do departamento A, execute o comando `netstat
 
 ==== Resposta
 
+#figure(
+  image("/imgs/netstatn5.png", width: 85%),
+  caption: [Tabela de encaminhamento IPv4 (`netstat -rn`) no router `n5` ($R_A$) e processos ativos (`ps -ax`).],
+) <fig:tabela-encaminhamento-ra>
+
+
+#figure(
+  image("/imgs/netstatn8.png", width: 85%),
+  caption: [Tabela de encaminhamento IPv4 (`netstat -rn`) no host/servidor `n8` (`129.21.0.2/21`) do Departamento A.],
+) <fig:tabela-encaminhamento-servidor-a>
+
+Nas @fig:tabela-encaminhamento-ra e @fig:tabela-encaminhamento-servidor-a apresentam-se as tabelas de encaminhamento obtidas com `netstat -rn` para o router `n5` ($R_A$) e para o servidor/host `n8` (`129.21.0.2/21`) do Departamento A:
+
+- No router `n5` ($R_A$, @fig:tabela-encaminhamento-ra): apresenta as redes internas `10.0.x.0/24` (diretamente ligadas com _flag_ `U` ou alcançáveis via _gateway_ com _flags_ `UG`) e as subredes dos departamentos com máscara `255.255.248.0` (`/21`), nomeadamente `129.21.0.0` diretamente ligada em `eth3` (`U`), `129.21.8.0` via `10.0.2.2` em `eth2` (`UG`), `129.21.16.0` via `10.0.1.2` em `eth1` (`UG`) e `129.21.24.0` via `10.0.1.2` em `eth1` (`UG`).
+- No host `n8` (@fig:tabela-encaminhamento-servidor-a): apresenta a subrede local `129.21.0.0` com `Genmask 255.255.248.0` e `Gateway 0.0.0.0` (`Flags U`, `Iface eth0`), bem como a rota por defeito `0.0.0.0` apontada para `Gateway 129.21.0.1` (`Flags UG`, `Iface eth0`).
+
+*i.* Encaminhamento no router `n5` ($R_A$) de um pacote proveniente de um _host_ de outro departamento (por exemplo, `n10` em `129.21.16.2`) destinado a `n8` (`129.21.0.2`):
+1. $R_A$ recebe o pacote na interface correspondente, lê o endereço IP de destino (`129.21.0.2`) e avalia as entradas da sua tabela de encaminhamento (@fig:tabela-encaminhamento-ra) aplicando a correspondência de prefixo mais longo (_longest prefix match_).
+2. A operação `(129.21.0.2 AND 255.255.248.0)` resulta em `129.21.0.0`, coincidindo com a entrada `129.21.0.0` (`Genmask 255.255.248.0`, `Gateway 0.0.0.0`, `Flags U`, `Iface eth3`).
+3. Como o _gateway_ é `0.0.0.0`, o destino encontra-se diretamente ligado à rede local associada à interface `eth3`. O _router_ decrementa o `TTL` em 1, recalcula o _checksum_ do cabeçalho IPv4 e envia a trama Ethernet pela interface `eth3` (através do _switch_ `n1`) até `n8`.
+
+*ii.* Envio do pacote de resposta pelo servidor (`n8`, `129.21.0.2`) para `n10` (`129.21.16.2`):
+1. O servidor `n8` verifica primeiro se o destino `129.21.16.2` pertence à sua subrede local (`129.21.0.0/21`) consultando a sua tabela de encaminhamento (@fig:tabela-encaminhamento-servidor-a).
+2. Como `(129.21.16.2 AND 255.255.248.0) = 129.21.16.0 != 129.21.0.0`, não há correspondência direta com a rede local.
+3. O pacote é então encaminhado pela rota por defeito (`Destination 0.0.0.0`, `Genmask 0.0.0.0`, `Gateway 129.21.0.1`, `Flags UG`, `Iface eth0`), enviando a trama para o _default gateway_ (`129.21.0.1`, interface do _router_ `n5`) pela interface `eth0`.
+
+
 === Pergunta 2
 Diga, justificando, se na rede está a ser usado encaminhamento estático ou  dinâmico (e.g., baseado no protocolo OSPF - _Open Shortest Path First_). (Sugestão:  analise os processos que estão a correr em cada sistema (_hosts_, _routers_) usando,  por exemplo, o comando `ps -ax`).
 
 ==== Resposta
+
+#figure(
+  image("/imgs/psauxn5.png", width: 85%),
+  caption: [Processos ativos (`ps -ax`) no host `n8` sem daemons de encaminhamento dinâmico.],
+)<fig:processos-host-n8>
+
+Na rede está a ser utilizado *encaminhamento dinâmico* baseado no protocolo OSPF (_Open Shortest Path First_), sem prejuízo de alterações pontuais de rotas estáticas feitas manualmente durante os testes.
+
+- Nos _routers_ (como `n5`, visível na @fig:tabela-encaminhamento-ra), o comando `ps -ax` mostra os processos `/usr/local/sbin/zebra -d`, `/usr/local/sbin/ospf6d -d` e `/usr/local/sbin/ospfd -d` em execução, responsáveis pela troca de informação de encaminhamento e pelo cálculo automático das rotas na tabela IPv4.
+- Nos _hosts_ finais (como `n8`, na @fig:processos-host-n8), não correm processos `ospfd` nem `zebra`, aparecendo apenas os processos base (`vnoded`, `/bin/bash` e `ps -ax`), pois os _hosts_ dependem da sua subrede local e da rota por defeito (`0.0.0.0`).
 
 === Pergunta 3
 Escolha um PC da rede que esteja o mais distante possível em termos de saltos  (_hops_) do servidor. Recorrendo ao comando `traceroute –I`, responda às  seguintes questões:
@@ -557,6 +594,42 @@ Escolha um PC da rede que esteja o mais distante possível em termos de saltos  
 *ii.* Em caso afirmativo à resposta anterior, altere as tabelas de  encaminhamento dos sistemas de forma que as rotas dos pedidos  e das respostas sejam diferentes. Em caso negativo, altere as  tabelas de encaminhamento para que as rotas dos pedidos e das  respostas sejam iguais. (Use os comandos route add e route del  para alterar as tabelas de encaminhamento – consulte o man  route). Apresente as tabelas de encaminhamento alteradas e os  comandos usados para tal. Prove com o traceroute que se  alcançaram as rotas pretendidas.
 
 ==== Resposta
+
+#figure(
+  image("/imgs/tracen8.png", width: 85%),
+  caption: [Execução de `traceroute -I 129.21.16.2` a partir de `n8` antes da alteração de rota.],
+)<fig:traceroute-ida-n8-n10-inicial>
+
+#figure(
+  image("/imgs/tracen10.png", width: 85%),
+  caption: [Execução de `traceroute -I 129.21.0.2` a partir de `n10` antes da alteração de rota.],
+)<fig:traceroute-volta-n10-n8-inicial>
+
+#figure(
+  image("/imgs/del.png", width: 85%),
+  caption: [Alteração da rota para `129.21.16.0/21` em `n5` com `route del` e `route add` (`gw 10.0.2.2`).],
+)<fig:alteracao-rota-n5-asimetria>
+
+#figure(
+  image("/imgs/tracen82.png", width: 85%),
+  caption: [`traceroute -I 129.21.16.2` a partir de `n8` após alterar a rota em `n5`.],
+)<fig:traceroute-ida-n8-n10-alterado>
+
+#figure(
+  image("/imgs/tracen102.png", width: 85%),
+  caption: [`traceroute -I 129.21.0.2` a partir de `n10` para comparação após a alteração.],
+)<fig:traceroute-volta-n10-n8-alterado>
+
+*i.* Selecionando o _host_ `n10` (`129.21.16.2`) relativamente ao servidor `n8` (`129.21.0.2`), verifica-se inicialmente que a rota de `n8` para `n10` (@fig:traceroute-ida-n8-n10-inicial) passa por `129.21.0.1` e `10.0.0.2` até `129.21.16.2`, enquanto o caminho de `n10` para `n8` (@fig:traceroute-volta-n10-n8-inicial) passa por `129.21.16.1` e `10.0.0.1` até `129.21.0.2` — correspondendo ao mesmo percurso em sentido inverso sob métricas OSPF simétricas.
+
+*ii.* Para tornar as rotas diferentes entre os sentidos de ida e de regresso, alterou-se em `n5` a rota para `129.21.16.0/21` (@fig:alteracao-rota-n5-asimetria):
+
+```bash
+route del -net 129.21.16.0 netmask 255.255.248.0
+route add -net 129.21.16.0 netmask 255.255.248.0 gw 10.0.2.2
+netstat -rn
+```
+Após esta alteração, o `traceroute -I 129.21.16.2` a partir de `n8` (@fig:traceroute-ida-n8-n10-alterado) passa a seguir por `129.21.0.1` $->$ `10.0.2.2` $->$ `10.0.4.2` $->$ `10.0.0.2` $->$ `129.21.16.2,` enquanto o percurso inverso a partir de `n10` (@fig:traceroute-volta-n10-n8-alterado) segue por `129.21.16.1` $->$ `10.0.2.1` $->$ `129.21.0.2,` evidenciando percursos distintos entre os sentidos.
 
 === Pergunta 4
 Por razões administrativas, admita que a rota por defeito (0.0.0.0 ou default) foi  retirada definitivamente da tabela de encaminhamento do servidor do  departamento A. Use o comando `route del` para o efeito.
@@ -571,17 +644,75 @@ Por razões administrativas, admita que a rota por defeito (0.0.0.0 ou default) 
 
 ==== Resposta
 
+#figure(
+  image("/imgs/per4-1.png", width: 85%),
+  caption: [Remoção da rota por defeito (`route del default`) em `n8` e verificação inicial da tabela de encaminhamento.],
+)<fig:remocao-default-n8>
+
+#figure(
+  image("/imgs/perg4-2.png", width: 85%),
+  caption: [Configuração de rotas internas em `n8` sem `default` e testes com `ping` para rede interna e externa.],
+)<fig:rotas-internas-n8-ping>
+*b)*
+
+*i.* Com a rota `default` removida (@fig:remocao-default-n8), adicionaram-se rotas estáticas em `n8` (@fig:rotas-internas-n8-ping) apenas para as subredes internas dos restantes departamentos (`129.21.8.0/21`, `129.21.16.0/21` e `129.21.24.0/21`) apontando para o _gateway_ `129.21.0.1`, sem repor `0.0.0.0` nem adicionar rotas para destinos externos via $R_"ISP"$:
+
+```bash
+route del default
+route add -net 129.21.8.0 netmask 255.255.248.0 gw 129.21.0.1
+route add -net 129.21.16.0 netmask 255.255.248.0 gw 129.21.0.1
+route add -net 129.21.24.0 netmask 255.255.248.0 gw 129.21.0.1
+netstat -rn
+```
+
+*ii.* Na @fig:rotas-internas-n8-ping, o comando `ping -c 3 129.21.16.2` apresenta ´0% packet loss´ (conectividade interna mantida), enquanto `ping -c 3 193.136.9.240` devolve `ping: connect: Network is unreachable` (sem acesso a sistemas externos).
+
 === Pergunta 5
 Altere a tabela de encaminhamento do $R_A$ por forma a passar pelo _router_ central  para chegar a qualquer departamento. Altera a tabela deste último de forma a  criar um _loop_ que impede a conectividade entre o departamento A e um  qualquer dos outros departamentos. Demonstre através do wireshark, traceroute  ou outros comandos que achar relevantes o impacto do problema criado.
 
-
-
 ==== Resposta
+
+#figure(
+  image("/imgs/perg5-1.png", width: 85%),
+  caption: [Alteração da tabela de encaminhamento de `n5` ($R_A$) direcionando `129.21.16.0/21` para o router central (`10.0.1.2`).],
+)<fig:rota-ra-via-central>
+
+#figure(
+  image("/imgs/perg5-2.png", width: 85%),
+  caption: [Alteração no router central `n2` apontando `129.21.16.0/21` de volta para `10.0.1.1` (`n5`).],
+)<fig:loop-router-central-n2>
+
+#figure(
+  image("/imgs/perg5-3.png", width: 85%),
+  caption: [Teste com `traceroute -I 129.21.16.2` a partir de n8 evidenciando falhas/saltos interrompidos (`* * *`).],
+)<fig:impacto-loop-traceroute-n8>
+
+Em n5 ($R_A$), encaminhou-se a subrede `129.21.16.0/21` para o router central `n2` através de `10.0.1.2` (@fig:rota-ra-via-central), e no router central `n2` alterou-se a rota para `129.21.16.0/21` apontando de regresso para `10.0.1.1` (`n5`, @fig:loop-router-central-n2):
+
+```bash
+# Em n5 (R_A)
+route add -net 129.21.16.0 netmask 255.255.248.0 gw 10.0.1.2
+
+# Em n2 (router central)
+route del -net 129.21.16.0 netmask 255.255.248.0
+route add -net 129.21.16.0 netmask 255.255.248.0 gw 10.0.1.1
+```
+
+Ao executar `traceroute -I 129.21.16.2` a partir de `n8` (@fig:impacto-loop-traceroute-n8), surgem falhas de resposta (`* * *`) e perturbações no percurso esperado devido ao conflito entre as rotas estáticas introduzidas e a atualização dinâmica OSPF da rede.
 
 === Pergunta 6
 Corrija o problema criado no _router_ central, evitando o loop. Apresente uma  solução de supernetting que no $R_A$ permita agregar as redes de dois dos outros  departamentos, mantendo o _router_ central como nó de trânsito no  encaminhamento para os mesmos (faça as alterações necessárias ao  endereçamento para tornar esta agregação possível). Apresente as alterações  efetuadas e chame o docente para demonstrar que a conetividade foi mantida.
 
 ==== Resposta
+
+
+
+
+
+
+
+
+
 
 // = Anexo
 //
